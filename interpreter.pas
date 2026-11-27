@@ -5,6 +5,8 @@ unit interpreter;
 interface
     
 Uses MyTypes, SystemFunc, BaseFunc, ModuleGraph;
+
+procedure MainInterpreter(dir: string);
     
 implementation
     
@@ -2049,13 +2051,11 @@ begin
   end;
 end;
 
-
+{Процедура, вызывающая все первоначальные функции для выполнения интерпретатора}
+procedure MainInterpreter(dir: string);
 begin
-  {Если есть параметры - открываем файл из параметра, иначе открываем main.b}
-  if ParamCount = 0 then assign(f, 'krolik.b')
-  else assign(f, ParamStr(1));
-
   {Открытие файла}
+  assign(f, dir);
   reset(f);
 
   ch := GetLex;
@@ -2083,4 +2083,6 @@ begin
   DisposeVars(VarName);
 
   close(f);
+end;
+  
 end.
