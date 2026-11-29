@@ -200,36 +200,25 @@ begin
   GetValueVarForIndex := val;
 end;
 
-{Функция, которая проверяет, имя - это тип или нет}
+{Функция, которая проверяет, имя - это тип или нет. Проходит по всем типам и сравнивает имена}
 function IsType(s: string):boolean;
 var tz: pTypes; 
 begin
   tz := ListTypes;
-  // index := 1;
 
-  while (tz <> nil) and (tz^.name <> s) do
-  begin
-    // inc(index);
-    tz := tz^.next;
-  end;
+  while (tz <> nil) and (tz^.name <> s) do tz := tz^.next;
 
   if tz <> nil then IsType := true
-  else 
-  begin
-    IsType := False;// index := 0;
-  end;
+  else IsType := False;
 end;
 
-{Функция получения индекса кастомного типа}
+{Функция получения индекса кастомного типа. Обходим все типы, если имя совпадает - возвращаем указатель на этот тип}
 function GetIndexType(s: string):pTypes;
 var tz: pTypes; 
 begin
   tz := ListTypes;
 
-  while (tz <> nil) and (tz^.name <> s) do
-  begin
-    tz := tz^.next;
-  end;
+  while (tz <> nil) and (tz^.name <> s) do tz := tz^.next;
 
   GetIndexType := tz;
 end;
