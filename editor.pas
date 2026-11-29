@@ -1,3 +1,5 @@
+{$mode objfpc}{$H+}
+
 unit editor;
     
 interface
@@ -87,8 +89,44 @@ begin
     end;
 end;
 
+{Процедура отрисовки текста в IDE}
+procedure DrawTextFile(x, y: integer; tz: pList);
+var text: string;
+begin
+    while tz <> nil do
+    begin
+        if tz^.c = #10 then
+        begin
+            y := y + 25;
+            x := 10;
+        end
+        else
+        begin
+            text := tz^.c;
+            DrawText(PChar(text), x, y, 20, RAYWHITE);
+            x := x + 12;
+        end;
+        tz := tz^.next;
+    end;
+end;
+
+{Процедура, которая рисует всю IDE}
+procedure DrawAll;
+begin
+    while not WindowShouldClose do
+    begin
+        BeginDrawing;
+            ClearBackground(PURPLE);
+            DrawTextFile(10, 10, list);
+        EndDrawing;
+    end;
+end;
+
 begin
     LoadFile('main.b', list, lines);
 
-    WriteFile(Lines);
+    InitWindow(1000, 800, 'Bleng IDE');
+    SetTargetFPS(60);
+
+    DrawAll;
 end.
