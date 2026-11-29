@@ -143,26 +143,37 @@ end;
 function GetValueVarForIndex(index: pIndex):pValue;
 var IndexN: integer; val: pValue; indexI, indexJ: tValue; type_ : ident;
 begin
+  {Инициализация первого индекса переменной}
   IndexN := index^.index;
 
+  {Получение указателя на первую переменную. Если отрицательное - переменная локальная, если положительный - переменная глобальная}
   if indexN < 0 then val := @pVarArray(var_)^[abs(indexN)]
   else val := @pVarArray(stack^.var_)^[indexN];
 
+  {Пока типа нашего звена - не конечный тип(т.е. не кастомный, не массив/матрица)}
   while not (val^.type_ in types) do
   begin
+    {Если тип...}
     case val^.type_ of
       cmCustom:
       begin
+        {Кастомный - берем следущий индекс}
         index := index^.next;
+
+        {Если переменная системная кастомная(типа переменная текстур и т.д.), где она и должна быть кастомной, то}
         if val^.k^.type_ in types then 
         begin
+          {Возвращаем это звено и выходим}
           GetValueVarForIndex := val;
           exit;
         end;
+
+        {В значение возвращаем это звено}
         val := @pVarArray(val^.k^.data)^[index^.index];
       end;
       cmArray:
       begin
+        {Если массив - переходим на следущий индекс, получаем индекс самого массива, приводим тип, возвращаем звено}
         index := index^.next;
         EvalTree(Index^.TreeIndex, IndexI);
 
@@ -172,6 +183,7 @@ begin
       end;
       cmMatrix: 
       begin
+      {Если матрица - переходим на следущий индекс, получаем индекс самого массива, приводим тип, возвращаем звено}
         index := index^.next;
         EvalTree(index^.TreeIndex, indexI);
         index := index^.next;
