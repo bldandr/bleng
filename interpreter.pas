@@ -4,7 +4,7 @@ unit interpreter;
     
 interface
     
-Uses MyTypes, SystemFunc, BaseFunc, ModuleGraph;
+Uses MyTypes, SystemFunc, BaseFunc, ModuleGraph, ModuleFiles;
 
 procedure MainInterpreter(dir: string);
     
@@ -1184,7 +1184,7 @@ begin
           pTreeArray(Last^.vars)^[i]^.index := BuildIndexList;
 
           {Берем указатель на пзвено названий списка переменных и сверяем типы}
-          if GetTypeVar(pTreeArray(Last^.vars)^[i]^.index) <> tz^.typeArray then Error('Несоответствие типов!', cmTypes, cmTypes);
+          if (GetTypeVar(pTreeArray(Last^.vars)^[i]^.index) <> tz^.typeArray) and (tz^.typeArray <> cmVoid) then Error('Несоответствие типов!', cmTypes, cmTypes);
           ch := GetLex;
         end
         {Если параметр обычный -}
