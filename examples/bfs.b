@@ -1,23 +1,23 @@
-[20][20]int matr;
-[500]int Iqueue;
-[500]int Jqueue;
-int g, l, h;
-int iKub, jKub;
-int iStart, jStart;
-int max;
-int time;
+struct tKoords{
+    int x, y;
+};
 
-func push(int i, j) {
+[20][20]int matr;
+[500]tKoords queue;
+int g, l, h; int max, time;
+tKoords kub, start;
+
+func push(int i, j) int {
     l = l + 1; h = h +1; 
-    Iqueue[h] = i;
-    Jqueue[h] = j; 
+    queue[h].y = i;
+    queue[h].x = j; 
 };
 
 func pop(var int i, j) { 
     l = l -1;
 
-    i = Iqueue[g];
-    j = Jqueue[g];
+    i = queue[g].y;
+    j = queue[g].x;
 
     g = g + 1;
 };
@@ -61,7 +61,7 @@ func DrawAll {
         for i = 1 to 10 do {
             for j = 1 to 10 do {
                 if matr[i][j] == 255 then {
-                    DrawRectangle(j*60-60, i*60-60, 60, 60, 12);
+                    DrawRectangle(j*60-60, i*60-60, 60, 60, 3);
                 } 
                 else {
                     if matr[i][j] == 10000 then {
@@ -77,25 +77,25 @@ func DrawAll {
             }
         };
 
-        DrawRectangle(jKub*60, iKub*60, 60, 60, 11);
-        if matr[iKub+1][jKub+1] == 255 then {col = 12}
+        DrawRectangle(kub.x*60, kub.y*60, 60, 60, 11);
+        if matr[kub.y+1][kub.x+1] == 255 then {col = 3}
         else {
-            if matr[iKub+1][jKub+1] == 0 then {col = 15}
+            if matr[kub.y+1][kub.x+1] == 0 then {col = 15}
             else {
-                if matr[iKub+1][jKub+1] == 10000 then {col = 11}
+                if matr[kub.y+1][kub.x+1] == 10000 then {col = 11}
                 else {
                     col = 15;
                 };
             } 
         };
-        DrawRectangle(jKub*60+5, iKub*60+5, 50, 50, col);
-        if matr[iKub+1][jKub+1] == 10000 then {
-            DrawText("start", jKub*60+10, iKub*60+20, 15, 0)
+        DrawRectangle(kub.x*60+5, kub.y*60+5, 50, 50, col);
+        if matr[kub.y+1][kub.x+1] == 10000 then {
+            DrawText("start", kub.x*60+10, kub.y*60+20, 15, 0)
         }
         else {
-            if (matr[iKub+1][jKub+1] != 255) and (matr[iKub+1][jKub+1] != 0) then {
+            if (matr[kub.y+1][kub.x+1] != 255) and (matr[kub.y+1][kub.x+1] != 0) then {
                 col = 15;
-                DrawText(str(matr[iKub+1][jKub+1]), jKub*60+20, iKub*60+20, 30, 0);
+                DrawText(str(matr[kub.y+1][kub.x+1]), kub.x*60+20, kub.y*60+20, 30, 0);
             }
         };
 
@@ -145,7 +145,9 @@ func ObrPlayer(var int i, j) {
 func ObrKeyBoard {
     int i,j;
 
-    if IsKeyPressed(257) then {BFS(iStart, jStart)};
+    if IsKeyPressed(257) then {
+        BFS(start.y, start.x)
+    };
         if IsKeyPressed(340) then {
             for i = 1 to 10 do {
                 for j = 1 to 10 do {
@@ -161,9 +163,9 @@ func ObrKeyBoard {
             }
         };
         if IsKeyPressed(69) then {
-            matr[iKub+1][jKub+1] = 10000;
-            if matr[iStart][jStart] == 10000 then {matr[iStart][jStart] = 0};
-            iStart = iKub+1; jStart = jKub+1;
+            matr[kub.y+1][kub.x+1] = 10000;
+            if matr[start.y][start.x] == 10000 then {matr[start.y][start.x] = 0};
+            start.y = kub.y+1; start.x = kub.x+1;
         }
 };
  
@@ -171,17 +173,15 @@ func ObrKeyBoard {
 func main {
     g =1; l = 0; h = 0;
 
-    int x, y; char c;
-    iKub = 0; jKub = 0;
-    iStart = 2; jStart = 2;
+    kub.y = 0; kub.x = 0;
+    start.y = 2; start.x = 2;
 
     max = 10;
-
     
     InitGraph(600, 600, "Волновой алгоритм");
 
     while WindowNotClose do {
-        ObrPlayer(iKub, jKub);
+        ObrPlayer(kub.y, kub.x);
 
         DrawAll;
 

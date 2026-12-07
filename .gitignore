@@ -5,7 +5,8 @@
 main
 test
 .vscode/
-!/examples/**/*.b
 *.png
+!/examples/**/*.b
+!/examples/images/*.png
 plan.md
 *.log

@@ -39,5 +39,7 @@ func main {
 
   for i = 1 to 9 do {
     write(a[i]); write(" ");
-  }
+  };
+
+  writeln("");
 };
