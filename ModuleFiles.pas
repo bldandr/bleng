@@ -6,6 +6,8 @@ uses MyTypes, SystemFunc;
 
 implementation
 
+type pFile = ^file;
+
 var varsmod: tIdentArray;
 
 function OpenFile(var_: pointer):tValue;
@@ -84,6 +86,19 @@ begin
     end;
 end;
 
+procedure WriteIntInFile(n: longint; f: pFile);
+var c: char;
+begin
+    c := chr(n mod 10 + ord('0'));
+    if (n div 10) <> 0 then
+    begin
+        WriteIntInFile(n div 10, f);
+
+        BlockWrite(f^, c, sizeof(c));
+    end
+    else BlockWrite(f^, c, sizeof(c));
+end;
+
 function WriteFile(var_: pointer):tValue;
 var variable: tValue; f: ^File; c: char; i: integer;
 begin
@@ -97,6 +112,7 @@ begin
             for i := 1 to length(variable.s^) do
                 BlockWrite(f^, variable.s^[i], sizeof(variable.s^[i]));
         end;
+        cmInt: WriteIntInFile(variable.i, f);
     end;
 end;
 
@@ -109,6 +125,17 @@ begin
     res.b := not eof(f^);
 
     NotEndFile := res;
+end;
+
+function FileSeek(var_: pointer):tValue;
+var f: pFile; res: tValue;
+begin
+    f := @File(pVarArray(var_)^[1].k^.data^);
+
+    res.type_ := cmInt;
+    seek(f^, res.i);
+
+    FileSeek := res;
 end;
 
 begin
@@ -127,4 +154,7 @@ begin
 
     varsmod[1] := cmFile;
     InitFunc(Func, 'NotEndFile', 1, @NotEndFile, varsmod, cmBool);
+
+    varsmod[1] := cmFile; varsmod[2] := cmInt;
+    InitFunc(Func, 'FileSeek', 2, @FileSeek, varsmod, cmName);
 end.
