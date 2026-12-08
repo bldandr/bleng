@@ -4,15 +4,14 @@ unit interpreter;
     
 interface
     
-Uses MyTypes, SystemFunc, BaseFunc, ModuleGraph;
+Uses MyTypes, SystemFunc, BaseFunc, ModuleGraph, ModuleFiles;
 
 procedure MainInterpreter(dir: string);
     
 implementation
     
 {ПЕРЕМЕННЫЕ}
-var f: text; {Открытие файла .b}
-    st, LastSt: string; {Используется в GetLex как строка}
+var
     Ch: ident; {Лексемы}
     Lex: string; {Лексема в виде строки}
     LexNum: longint; {Лексема в виде числа}
@@ -20,7 +19,6 @@ var f: text; {Открытие файла .b}
     VarName: pVars; {Переменная всех временных названий в var}
     Var_:pointer; {Сами переменные}
     VarSize: word; {Колво глобальных переменных}
-    LineFile, Symbol: integer; {Строка в прочитанном файле}
     stack: pStack; {Стек локальных переменных}
 
 {Объявление пересекающихся функций}
@@ -38,36 +36,6 @@ procedure CommandFunc(var Last: pNode; index: pFunc); forward;
 Function InterFunc(p: pFunc; vars: pointer):tValue; forward;
 procedure AddVal(L, R: tValue; var Res: tValue; op: ident); forward;
 procedure CommandCreateVar(var Last: pNode); forward;
-
-
-{Процедура вывода ошибки}
-Procedure Error(err: string; want, fact: ident);
-var i: integer;
-begin
-  {Если не конец файла, то ошибка интерпретации}
-  if not(eof(f)) then 
-  begin
-    writeln('-----------------------');
-    writeln('Ошибка интерпретации: ');
-    writeln(err);
-    writeln('Строка: ', LineFile);
-    writeln(LastSt);
-    for i := 1 to Symbol-1 do write(' ');
-    writeln('^');
-    writeln('Ожидалось: ', want);
-    writeln('Фактически: ', fact);
-    writeln('-----------------------');
-  end
-  else 
-  begin
-    {Если конец, то уже в рантайме}
-    writeln('-----------------------');
-    writeln('Ошибка в рантайме: ');
-    writeln(err);
-    writeln('-----------------------');
-  end;
-  halt(1);
-end;
 
 {Функция получения индекса переменной. Получает название, возвращает числовой индекс}
 Function GetIndex(id: string):integer;
@@ -1184,7 +1152,7 @@ begin
           pTreeArray(Last^.vars)^[i]^.index := BuildIndexList;
 
           {Берем указатель на пзвено названий списка переменных и сверяем типы}
-          if GetTypeVar(pTreeArray(Last^.vars)^[i]^.index) <> tz^.typeArray then Error('Несоответствие типов!', cmTypes, cmTypes);
+          if (GetTypeVar(pTreeArray(Last^.vars)^[i]^.index) <> tz^.typeArray) and (tz^.typeArray <> cmVoid) then Error('Несоответствие типов!', cmTypes, cmTypes);
           ch := GetLex;
         end
         {Если параметр обычный -}
@@ -1192,7 +1160,7 @@ begin
         begin
           {Вызываем рекурсию на значение параметра и сверяем типы}
           pTreeArray(Last^.vars)^[i] := orExpr;
-          if pTreeArray(Last^.vars)^[i]^.typeElem <> tz^.type_ then Error('Несоответствие типов!', cmTypes, cmTypes);
+          if (pTreeArray(Last^.vars)^[i]^.typeElem <> tz^.type_) and (tz^.type_ <> cmVoid) then Error('Несоответствие типов!', cmTypes, cmTypes);
         end;
       end
       else Error('Требуется переменная!', cmIdent, ch);

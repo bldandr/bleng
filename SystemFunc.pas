@@ -11,8 +11,38 @@ procedure DisposeVars(tz: pVars);
 procedure DisposeAstTree(tz: pNode);
 Procedure DisposeIndex(tz: pIndex);
 procedure DisposeVar(p: pointer; size: integer);
+Procedure Error(err: string; want, fact: ident);
 
 implementation
+
+{Процедура вывода ошибки}
+Procedure Error(err: string; want, fact: ident);
+var i: integer;
+begin
+  {Если не конец файла, то ошибка интерпретации}
+  if not(eof(f)) then 
+  begin
+    writeln('-----------------------');
+    writeln('Ошибка интерпретации: ');
+    writeln(err);
+    writeln('Строка: ', LineFile);
+    writeln(LastSt);
+    for i := 1 to Symbol-1 do write(' ');
+    writeln('^');
+    writeln('Ожидалось: ', want);
+    writeln('Фактически: ', fact);
+    writeln('-----------------------');
+  end
+  else 
+  begin
+    {Если конец, то уже в рантайме}
+    writeln('-----------------------');
+    writeln('Ошибка в рантайме: ');
+    writeln(err);
+    writeln('-----------------------');
+  end;
+  halt(1);
+end;
 
 {Функция для создания функции в списке функций}
 Function NewFunc(name: str15):pFunc;
