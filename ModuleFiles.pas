@@ -41,14 +41,32 @@ begin
 end;
 
 function ReadFile(var_: pointer):tValue;
-var variable: pValue; f: File;
+var variable: pValue; f: ^File; c: char;
 begin
-    f := File(pVarArray(var_)^[1].k^.data^);
+    f := @File(pVarArray(var_)^[1].k^.data^);
     variable := pVarArray(var_)^[2].v;
 
     case variable^.type_ of 
-        cmInt: BlockRead(f, variable^.i, sizeof(variable^.i));
-        cmChar: BlockRead(f, variable^.c, sizeof(variable^.c));
+        cmInt: 
+        begin
+            variable^.i := 0;
+
+            BlockRead(f^, c, sizeof(c));
+            while (c in [' ', #10, #13]) and not eof(f^) do BlockRead(f^, c, sizeof(c));
+
+            while not (c in [' ', #10, #13]) and not eof(f^) do
+            begin
+                if c in ['0'..'9'] then
+                begin
+                    variable^.i := variable^.i * 10;
+                    variable^.i := variable^.i + ord(c) - ord('0');
+                end
+                else Error('Некорректные символы для чтения в числовую переменную в файле.', cmName, cmName);
+
+                BlockRead(f^, c, sizeof(c));
+            end;
+        end;
+        cmChar: BlockRead(f^, variable^.c, sizeof(variable^.c));
     end;
 end;
 

@@ -164,6 +164,9 @@ var
    ID: set of char; {Множество для возможных знаков идентефикатора}
    types, customTypes: set of ident; {Множество всех типов}
    ListTypes: pTypes;
+   f: text; {Открытие файла .b}
+   st, LastSt: string; {Используется в GetLex как строка}
+   LineFile, Symbol: integer; {Строка в прочитанном файле}
 
 implementation
 
