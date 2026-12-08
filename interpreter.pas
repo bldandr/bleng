@@ -2010,10 +2010,16 @@ begin
     reset(f);
 
     ch := GetLex;
-    if ch in types then SectionVar; {Если дальше идет раздел var - вызываем его}
+    if ch = cmImport then ImportFile;
+
+    while ch in [cmStruct] do 
+      SectionStruct;
+
+    if (ch in types) or (IsType(lex)) then 
+      SectionVar; {Если дальше идет раздел var - вызываем его}
 
     if ch = cmFunc then ComandFunc(Code, func)
-    else Error('Требуется хотя бы 1 функция!', cmName, cmName);
+    else Error('Требуется хотя бы 1 функция!', cmFunc, ch);
 
     f := tempF; st := tempSt;
     ch := GetLex; ch := GetLex;
