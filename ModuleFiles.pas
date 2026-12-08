@@ -67,7 +67,48 @@ begin
             end;
         end;
         cmChar: BlockRead(f^, variable^.c, sizeof(variable^.c));
+        cmString:
+        begin
+            if variable^.s = nil then new(variable^.s);
+
+            variable^.s^ := '';
+
+            BlockRead(f^, c, sizeof(c));
+
+            while not (c in [#10, #13]) and not eof(f^) do
+            begin
+                variable^.s^ := variable^.s^ + c;
+                BlockRead(f^, c, sizeof(c));
+            end;
+        end;
     end;
+end;
+
+function WriteFile(var_: pointer):tValue;
+var variable: tValue; f: ^File; c: char; i: integer;
+begin
+    f := @File(pVarArray(var_)^[1].k^.data^);
+    variable := pVarArray(var_)^[2];
+
+    case variable.type_ of
+        cmChar: BlockWrite(f^, variable.c, sizeof(variable.c));
+        cmString: 
+        begin
+            for i := 1 to length(variable.s^) do
+                BlockWrite(f^, variable.s^[i], sizeof(variable.s^[i]));
+        end;
+    end;
+end;
+
+function NotEndFile(var_: pointer):tValue;
+var f: ^File; res: tValue;
+begin
+    f := @File(pVarArray(var_)^[1].k^.data^);
+
+    res.type_ := cmBool;
+    res.b := not eof(f^);
+
+    NotEndFile := res;
 end;
 
 begin
@@ -81,4 +122,9 @@ begin
     InitFunc(Func, 'ReadFile', 2, @ReadFile, varsmod, cmName);
     func^.vars^.next^.typeArray := cmVoid;
 
+    varsmod[1] := cmFile; varsmod[2] := cmVoid;
+    InitFunc(Func, 'WriteFile', 2, @WriteFile, varsmod, cmName);
+
+    varsmod[1] := cmFile;
+    InitFunc(Func, 'NotEndFile', 1, @NotEndFile, varsmod, cmBool);
 end.

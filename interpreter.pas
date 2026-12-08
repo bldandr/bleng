@@ -1160,7 +1160,7 @@ begin
         begin
           {Вызываем рекурсию на значение параметра и сверяем типы}
           pTreeArray(Last^.vars)^[i] := orExpr;
-          if pTreeArray(Last^.vars)^[i]^.typeElem <> tz^.type_ then Error('Несоответствие типов!', cmTypes, cmTypes);
+          if (pTreeArray(Last^.vars)^[i]^.typeElem <> tz^.type_) and (tz^.type_ <> cmVoid) then Error('Несоответствие типов!', cmTypes, cmTypes);
         end;
       end
       else Error('Требуется переменная!', cmIdent, ch);
